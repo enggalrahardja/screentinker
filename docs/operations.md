@@ -89,7 +89,8 @@ curl --fail http://127.0.0.1:3022/api/status
 
 The root `npm ci` installs the tooling that Projects checks before Deploy. The server
 uses its own `package-lock.json`. For a foreground run, `pnpm start` delegates to
-the existing server start script and reads `server/.env`. Once ScreenTinker and
+the existing server start script. Use `pnpm dev` for a foreground run that restarts
+when the source changes. Both commands read `server/.env`. Once ScreenTinker and
 the other PM2 services are healthy, run `pm2 save` to keep the new process across
 reboots. Install `ffmpeg` on the host to enable video thumbnails and duration detection.
 
