@@ -7,7 +7,7 @@
   "scripts": {
     "build": "node server/scripts/prepare-deploy.js",
     "start": "npm --prefix server start",
-    "dev": "npm --prefix server run dev",
+    "dev": "pnpm --dir server run dev",
     "build:manifest": "node shared/Transitions/generate-manifest.js",
     "test:shaders": "node shared/Transitions/compile-test.js"
   },
