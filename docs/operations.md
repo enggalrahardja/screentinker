@@ -74,6 +74,39 @@ Every time, in this order:
 
 ---
 
+## Deploying on Vision Engine (pnpm + PM2)
+
+On the Vision Engine host, use the Engine's Node runtime. First register the `galva`
+checkout in **Projects** and run these commands from its repository root:
+
+```bash
+export PATH="$HOME/.local/share/galva-vision-runtime/node_modules/node/bin:$PATH"
+npm ci --include=dev
+npm --prefix server ci --omit=dev
+pm2 start ecosystem.config.js --only screentinker
+curl --fail http://127.0.0.1:3022/api/status
+```
+
+The root `npm ci` installs the tooling that Projects checks before Deploy. The server
+uses its own `package-lock.json`. For a foreground run, `pnpm start` delegates to
+the existing server start script and reads `server/.env`. Once ScreenTinker and
+the other PM2 services are healthy, run `pm2 save` to keep the new process across
+reboots. Install `ffmpeg` on the host to enable video thumbnails and duration detection.
+
+The PM2 process `screentinker` serves port `3022` in self-hosted mode. It stores
+data under `~/.local/share/screentinker`, outside the Git checkout. Set
+`SCREENTINKER_DATA_DIR` when starting PM2 to use an existing data directory, or
+`SCREENTINKER_PORT` to change the port. Put the real application URL and any secrets
+in the untracked `server/.env`. On a new instance, get the first admin setup code
+from `pm2 logs screentinker --lines 50 --nostream`. Keep the data directory across
+restarts and deployments.
+
+For subsequent deployments, choose `galva` and the `screentinker` PM2 process in
+**Projects → Deploy**. `pnpm build` checks and prepares the server dependencies
+before Projects restarts PM2. Verify `/api/status` after that restart. In
+**Applications**, save the ScreenTinker URL reachable by its users. For public
+access, use the HTTPS reverse proxy already in front of the server.
+
 ## Deploying: native (git + systemd)
 
 > To upgrade from the dashboard instead (Platform → System → **Update Now**, platform admins
